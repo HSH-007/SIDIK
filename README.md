@@ -1,109 +1,330 @@
-<div align="center">
+<p align="center">
+  <img src="public/images/logo-bkpsdm.jpg" alt="BKPSDM Kabupaten Kulon Progo" height="90">
+</p>
 
-# SIDIK - Sistem Informasi Diklat
-**Badan Kepegawaian dan Pengembangan Sumber Daya Manusia (BKPSDM) Kabupaten Kulon Progo**
+<h1 align="center">SiDiK — Kulon Progo Corporate University</h1>
 
-Platform pengelolaan katalog pelatihan & webinar, pendaftaran peserta, verifikasi & kelulusan, penjadwalan sesi, serta pemantauan sertifikat dan Tanda Tangan Elektronik (TTE) pengembangan kompetensi ASN.
+<p align="center">
+  Aplikasi pembelajaran dan pengembangan kompetensi ASN<br>
+  <b>BKPSDM Kabupaten Kulon Progo</b>
+</p>
 
-![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square&logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
-![TinyMCE](https://img.shields.io/badge/TinyMCE-8-1976D2?style=flat-square)
-![Theme](https://img.shields.io/badge/Accent-%239332a8-9332a8?style=flat-square)
-
-</div>
-
----
-
-## Fitur Utama
-
-* **Manajemen Katalog Pelatihan & Webinar (`Kompetensi\KatalogController`)**
-  * Pengelolaan data pelatihan dan webinar (judul, kategori, metode, jumlah JP, tanggal mulai, status, target peserta, dan deskripsi *rich-text* menggunakan TinyMCE 8).
-  * Unggah dan pratinjau poster kegiatan rasio **4:5** ke `storage/app/public/posters` yang diakses melalui `public/storage`.
-  * Pembuatan `slug` otomatis dan normalisasi nilai tanggal serta status (`ENUM`) agar penyimpanan ke basis data berjalan konsisten.
-* **Dashboard Multi-Peran (`DashboardController`)**
-  * **Peserta (`ASN` / `Umum`):** ringkasan pelatihan berjalan, status kelulusan, sertifikat tertandatangani, total JP, jadwal sesi mendatang, dan daftar pelatihan terbuka.
-  * **Pengelola (`superadmin` & `admin_opd`):** metrik pelatihan dan peserta, antrean verifikasi pendaftaran, antrean pengajuan sertifikat, jadwal sesi hari ini, serta analitik sebaran materi (kategori, tujuan nasional, visi-misi daerah, OPD, tren bulanan, dan evaluasi) untuk *superadmin*.
-  * **Kepala OPD (`kepala_opd`):** rekap status persetujuan TTE sertifikat (`Menunggu TTE`, `Ditandatangani`, `Ditolak`), pelatihan berjalan di OPD, dan daftar sertifikat terbaru.
-* **Penjagaan Ketersediaan Tabel & Identitas Visual**
-  * Penanganan aman saat tabel pendukung (seperti `training_sessions`) belum tersedia di basis data lokal.
-  * Antarmuka berbasis **Bootstrap 5 / Sneat** dan **Boxicons** dengan aksen warna `#9332a8` pada header, footer, dan elemen navigasi aktif.
+<p align="center">
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-%E2%89%A5%208.3-777BB4?logo=php&logoColor=white">
+  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="MySQL" src="https://img.shields.io/badge/MySQL%20%2F%20MariaDB-wajib-4479A1?logo=mysql&logoColor=white">
+  <img alt="Tema" src="https://img.shields.io/badge/Tema-Sneat%20(Bootstrap%205)-696cff">
+</p>
 
 ---
 
-## Tech Stack
+## Daftar Isi
 
-| Kategori | Teknologi |
-| :--- | :--- |
-| **Backend** | PHP 8.3, Laravel 13 |
-| **Database** | MySQL / MariaDB |
-| **Frontend & UI** | Blade, Bootstrap 5, Boxicons, TinyMCE 8 |
-| **Environment Lokal** | Laragon / Windows (`127.0.0.1:8000`) |
+1. [Fitur](#fitur)
+2. [Alur Utama](#alur-utama)
+3. [Prasyarat](#prasyarat)
+4. [Instalasi (Tutorial)](#instalasi-tutorial)
+5. [Akun Demo & Skenario Uji](#akun-demo--skenario-uji)
+6. [Konfigurasi `.env`](#konfigurasi-env)
+7. [Aturan Bisnis Penting](#aturan-bisnis-penting)
+8. [Struktur Proyek](#struktur-proyek)
+9. [Perintah Berguna](#perintah-berguna)
+10. [Panduan Deploy ke Server](#panduan-deploy-ke-server)
+11. [Troubleshooting](#troubleshooting)
+12. [Catatan Keamanan](#catatan-keamanan)
+13. [Kredit & Lisensi](#kredit--lisensi)
 
 ---
 
-## Panduan Instalasi Lokal
+## Fitur
 
-### 1. Clone Repositori
+### Peran Pengguna
+
+| Peran | Akun | Fokus |
+|---|---|---|
+| **ASN** | Akun kepegawaian | Belajar, presensi, tes, evaluasi, sertifikat, mengusulkan ide KRENOVA |
+| **Umum** | Gmail | Mengikuti pelatihan yang terbuka untuk umum dan pustaka yang ditandai terbuka |
+| **Admin OPD** | Akun kepegawaian | Mengelola pelatihan milik OPD-nya: peserta, presensi, soal, materi, hasil |
+| **Superadmin** (BKPSDM, PIC) | Akun kepegawaian | Semua pelatihan, master data, kurasi KRENOVA |
+| **Kepala OPD** | Akun kepegawaian | ACC TTE sertifikat pelatihan OPD-nya |
+
+### Modul
+
+| Modul | Isi |
+|---|---|
+| **Katalog Pelatihan** | Pembelajaran **mandiri**, **webinar/sosialisasi**, **pelatihan teknis** (mis. DAIS), klasikal, blended |
+| **Kelas Umum & Khusus** | Kelas Khusus memakai **kuota** dan **passcode**; verifikasi pendaftar opsional |
+| **Klasifikasi Materi** | Kategori Materi, **Tujuan Nasional**, **Visi-Misi Daerah**, Perangkat Daerah — untuk pencarian dan pelaporan (mis. "Pemerintahan Digital") |
+| **Materi Pembelajaran** | PDF (privat), video YouTube/Vimeo, tautan, teks; penanda selesai per peserta |
+| **Presensi** | Sesi per pertemuan, kode presensi mandiri, rekap manual, ekspor CSV |
+| **Pretest / Posttest** | Pilihan ganda, bank soal (impor CSV), acak soal, durasi, batas percobaan, KKM |
+| **Evaluasi Penyelenggaraan** | Rating materi, narasumber, penyelenggaraan + saran |
+| **Sertifikat** | Diajukan admin → **ACC TTE Kepala OPD** → nomor otomatis + **QR verifikasi** → PDF |
+| **Pustaka** | Arsip hasil pelatihan (prajabatan, kepemimpinan, teknis), modul, regulasi, kajian |
+| **KRENOVA** | Ide inovasi dari pustaka, dikurasi BAPPERIDA dengan riwayat status |
+| **Dashboard** | Per peran; Superadmin mendapat sebaran materi menurut klasifikasi |
+| **Master Data** | CRUD Kategori, Tujuan Nasional, Visi-Misi, OPD (+ sinkron pegawai) |
+
+---
+
+## Alur Utama
+
+```mermaid
+flowchart LR
+    A[Admin membuat pelatihan] --> B[Peserta mendaftar<br/>kuota / passcode]
+    B --> C{Perlu verifikasi?}
+    C -- ya --> D[Admin menerima / menolak]
+    C -- tidak --> E
+    D --> E[Belajar: materi, presensi,<br/>pretest, posttest]
+    E --> F[Evaluasi penyelenggaraan]
+    F --> G{Lulus?}
+    G -- ya --> H[Admin ajukan sertifikat]
+    H --> I[Kepala OPD ACC TTE]
+    I --> J[Sertifikat PDF + QR]
+    G -- tidak --> K[Tidak Lulus]
+    J --> L[Arsip ke Pustaka]
+    L --> M[Ide KRENOVA<br/>dikurasi BAPPERIDA]
+```
+
+---
+
+## Prasyarat
+
+| Kebutuhan | Versi / Catatan |
+|---|---|
+| PHP | **8.3+** dengan ekstensi `mbstring`, `xml`, `curl`, `zip`, `pdo_mysql`, **`gd`** (QR sertifikat), `fileinfo` |
+| Composer | 2.x |
+| Database | **MySQL 8 / MariaDB 10.6+** — *wajib*; beberapa query memakai fungsi MySQL (`FIELD`, `DATE_FORMAT`), **SQLite tidak didukung** |
+| Web server | Apache / Nginx (document root ke `public/`), atau `php artisan serve` untuk dev |
+| Node.js | **Tidak diperlukan** — aset tema Sneat sudah tersedia statis di `public/sneat` |
+
+---
+
+## Instalasi (Tutorial)
+
+### 1. Ambil kode
+
 ```bash
-git clone <url-repositori-kamu> sidik-bkpsdm
-cd sidik-bkpsdm
-### 2. Instal Dependensi PHP
-Bash
-composer install
-3. Siapkan .env dan Application Key
-Bash
-cp .env.example .env
-php artisan key:generate
-Sesuaikan pengaturan basis data di berkas .env:
+git clone <url-repositori> sidik
+cd sidik
+```
 
-Code snippet
-APP_NAME="SIDIK BKPSDM"
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
+### 2. Pasang dependensi PHP
+
+```bash
+composer install
+composer require dompdf/dompdf endroid/qr-code   # pembuatan PDF sertifikat & QR
+```
+
+### 3. Siapkan file lingkungan
+
+```bash
+cp .env.example .env        # Windows PowerShell: copy .env.example .env
+php artisan key:generate
+```
+
+### 4. Buat database MySQL
+
+```sql
+CREATE DATABASE sidik CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Lalu ubah bagian berikut di `.env`:
+
+```dotenv
+APP_NAME=SiDiK
+APP_URL=http://127.0.0.1:8000     # dipakai pada URL QR sertifikat — harus benar
+APP_LOCALE=id
+APP_TIMEZONE=Asia/Jakarta         # menentukan jendela waktu presensi & tes
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=db_sidik_bkpsdm
+DB_DATABASE=sidik
 DB_USERNAME=root
 DB_PASSWORD=
-4. Migrasi Database & Storage Link
-Buat basis data db_sidik_bkpsdm di MySQL, lalu jalankan:
+```
 
-Bash
-php artisan migrate
+### 5. Migrasi database + data awal
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah ini membuat tabel, OPD, kategori materi, Tujuan Nasional, akun dasar,
+**dan data uji lengkap** (hanya di lingkungan non-production, lihat [Akun Demo](#akun-demo--skenario-uji)).
+
+> Ingin mengulang dari nol? `php artisan migrate:fresh --seed`
+
+### 6. Tautkan penyimpanan publik
+
+```bash
 php artisan storage:link
-Opsional jika tersedia data awal (seeder):
+```
 
-Bash
-php artisan db:seed
-5. Bersihkan Cache & Jalankan Server
-Bash
-php artisan optimize:clear
+Diperlukan agar poster pelatihan tampil. Dokumen materi, pustaka, dan PDF **tidak** publik — disajikan lewat aplikasi dengan pengecekan hak akses.
+
+### 7. Jalankan
+
+```bash
 php artisan serve
-Buka http://127.0.0.1:8000 di browser.
+```
 
-Struktur Proyek
-Plaintext
-├── app/
-│   ├── Http/Controllers/
-│   │   ├── DashboardController.php
-│   │   └── Kompetensi/
-│   │       └── KatalogController.php
-│   └── Models/
-├── database/
-│   ├── migrations/
-│   └── seeders/
-├── public/
-│   ├── sneat/
-│   ├── storage/
-│   └── vendor/tinymce/
-└── resources/
-    └── views/
-        ├── layouts/
-        ├── dashboard/
-        └── kompetensi/
-            └── katalog/
+Buka <http://127.0.0.1:8000> dan masuk dengan salah satu akun demo di bawah.
+
+---
+
+## Akun Demo & Skenario Uji
+
+Semua kata sandi: **`password123`** (kecuali peserta umum). Login pegawai memakai NIP atau email.
+
+| Peran | NIP | Email |
+|---|---|---|
+| Superadmin | — | `superadmin@sidik.kulonprogokab.go.id` |
+| Kepala OPD BKPSDM | — | `kepala.bkpsdm@kulonprogokab.go.id` |
+| Admin OPD Diskominfo | — | `admin.kominfo@kulonprogokab.go.id` |
+| Kepala OPD Diskominfo | `197008081996031002` | `kepala.kominfo@kulonprogokab.go.id` |
+| Admin BAPPERIDA (kurator KRENOVA) | `198707072012011004` | `admin.bapperida@kulonprogokab.go.id` |
+| ASN: Dian | — | `dian.puspitasari@kulonprogokab.go.id` |
+| ASN: Budi, Sari, Agus, Rina, Joko | lihat tabel yang dicetak seeder | `budi.santoso@…`, `sari.wulandari@…`, `agus.prasetyo@…`, `rina.kusuma@…`, `joko.widodo.demo@…` |
+| Umum | — | `umum1@gmail.com`, `umum2@gmail.com` (tab Gmail) |
+
+> Daftar lengkap NIP dicetak di terminal saat seeder dijalankan.
+
+### Skenario yang siap dicoba
+
+| # | Skenario | Masuk sebagai | Yang diuji |
+|---|---|---|---|
+| 1 | **Pengantar SPBE** (mandiri) | Budi → Superadmin → Kepala BKPSDM | Budi sudah *Lulus*; admin menekan **Ajukan Sertifikat** di tab **Hasil**, Kepala meng-ACC |
+| 2 | **Webinar Manajemen ASN** | Dian / Agus | Presensi mandiri dengan kode **`WEB123`**; rekap manual oleh admin |
+| 3 | **Pelatihan Teknis DAIS** (Khusus) | Dian | Daftar dengan passcode **`DAIS2026`**, uji kuota 5 |
+| 3b | Verifikasi pendaftar | Admin Diskominfo | Terima/tolak 3 pendaftar yang menunggu (massal & satuan) |
+| 4 | **PKP Angkatan I** (selesai) | Dian | Sertifikat sudah terbit; pindai QR → halaman verifikasi |
+| 4b | Peserta *Tidak Lulus* | Joko | Percobaan posttest habis |
+| 5 | **Pustaka & KRENOVA** | Admin BAPPERIDA | Kurasi ide: Diusulkan → Dikurasi → **Masuk KRENOVA** |
+
+> Data **Visi-Misi** pada seeder bertanda `[CONTOH]`. Ganti dengan isi RPJMD resmi lewat
+> **Master Data → Visi-Misi Daerah**.
+
+---
+
+## Konfigurasi `.env`
+
+| Variabel | Default | Fungsi |
+|---|---|---|
+| `APP_URL` | `http://localhost:8000` | Dasar URL QR verifikasi sertifikat |
+| `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu presensi/tes |
+| `SIDIK_NOMOR_SERTIFIKAT` | `800/{seq}/{opd}/{tahun}` | Format nomor sertifikat (`{seq}` urut per OPD per tahun) |
+| `SIDIK_KRENOVA_OPD` | `BAPPERIDA` | Singkatan OPD yang berwenang mengurasi ide KRENOVA |
+| `OPD_SYNC_TOKEN` | — | Token bearer API sinkron pegawai OPD |
+| `OPD_SYNC_TIMEOUT` | `15` | Batas waktu sinkron (detik) |
+| `OPD_SYNC_ALLOW_MOCK` | `true` | Data tiruan bila endpoint belum siap — **set `false` di production** |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | — | Disiapkan untuk Google OAuth (lihat [Catatan Keamanan](#catatan-keamanan)) |
+
+---
+
+## Aturan Bisnis Penting
+
+- **Pendaftaran**: hanya saat status pelatihan *Dibuka/Berlangsung*; target peserta ASN/Umum/Semua dicek; kuota dijaga dengan *row lock* (tidak bisa terlampaui pendaftaran bersamaan); kelas Khusus wajib passcode.
+- **Presensi mandiri**: sesi harus dibuka admin, pada tanggal sesi, dan dalam rentang jam bila diatur; kode sesi dicek.
+- **Tes**: Pretest 1 kali; Posttest sampai batas percobaan; nilai terbaik dipakai; kunci jawaban tidak dikirim ke browser; batas waktu ditegakkan di server.
+- **Lulus** bila: nilai Posttest ≥ KKM (jika ada Posttest) **dan** kehadiran ≥ minimum (jika ada sesi) **dan** evaluasi terisi. **Tidak Lulus** bila percobaan Posttest habis dan nilai < KKM.
+- **Sertifikat**: hanya untuk peserta *Lulus*; Kepala OPD hanya dapat menandatangani pengajuan OPD-nya; nomor diterbitkan saat ditandatangani.
+- **Akses pustaka**: pegawai melihat semua; peserta umum hanya arsip bertanda *terbuka untuk umum*.
+
+---
+
+## Struktur Proyek
+
+```
+app/
+├── Http/Controllers/
+│   ├── Kompetensi/     # katalog, ruang belajar, tes, materi, evaluasi, sertifikat peserta
+│   ├── Kelola/         # peserta, presensi, soal, materi, hasil (Admin OPD / Superadmin)
+│   ├── KepalaOpd/      # ACC TTE
+│   ├── Pustaka/        # pustaka & KRENOVA
+│   └── Master/         # CRUD referensi (Superadmin)
+├── Models/
+├── Services/           # PendaftaranService, TesService, KelulusanService,
+│                       # VerifikasiPesertaService, SertifikatService, SertifikatPdfService
+└── Support/HtmlBersih.php   # sanitizer HTML untuk konten editor
+config/sidik.php        # format nomor sertifikat, OPD kurator KRENOVA
+database/
+├── migrations/
+└── seeders/            # DatabaseSeeder, ReferensiKlasifikasiSeeder, DemoDataSeeder
+resources/views/        # layouts/app (Sneat), dashboard, kelola, kompetensi, pustaka, master, ...
+public/sneat/assets/    # aset tema Sneat
+```
+
+---
+
+## Perintah Berguna
+
+```bash
+php artisan migrate:fresh --seed          # ulang database + data uji
+php artisan db:seed --class=DemoDataSeeder # tambah ulang data uji saja
+php artisan route:list --except-vendor     # daftar rute
+php artisan optimize:clear                 # bersihkan cache config/route/view
+php artisan test                           # jalankan tes
+./vendor/bin/pint                          # rapikan gaya kode
+```
+
+---
+
+## Panduan Deploy ke Server
+
+1. Arahkan *document root* web server ke folder `public/`.
+2. Isi `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-anda`, kredensial DB, `OPD_SYNC_ALLOW_MOCK=false`.
+3. Jalankan:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan migrate --force
+   php artisan storage:link
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+   > Pada production, `DemoDataSeeder` **tidak** dijalankan. Untuk data awal, jalankan
+   > `php artisan db:seed --class=OpdSeeder` dan `--class=ReferensiKlasifikasiSeeder`, lalu buat akun Superadmin.
+4. Beri izin tulis untuk `storage/` dan `bootstrap/cache/` kepada user web server.
+5. Jadwalkan **backup** database dan folder `storage/app` (berisi materi, pustaka).
+6. Ganti kata sandi akun bawaan dan pastikan `.env` tidak ikut ke repositori.
+
+---
+
+## Troubleshooting
+
+| Gejala | Penyebab & solusi |
+|---|---|
+| `SQLSTATE … FIELD does not exist` / `DATE_FORMAT` | Database bukan MySQL/MariaDB. Gunakan MySQL (`DB_CONNECTION=mysql`). |
+| `Class "Dompdf\Dompdf" not found` | Jalankan `composer require dompdf/dompdf endroid/qr-code`. |
+| Sertifikat PDF tanpa QR / error QR | Aktifkan ekstensi PHP `gd`, atau biarkan fallback SVG berjalan. |
+| Poster pelatihan tidak muncul | Jalankan `php artisan storage:link`. |
+| Presensi/tes "belum dibuka" padahal sudah | Periksa `APP_TIMEZONE=Asia/Jakarta` lalu `php artisan config:clear`. |
+| Tautan QR mengarah ke `localhost` | Perbaiki `APP_URL` di `.env`. |
+| Tampilan tanpa gaya / ikon hilang | Pastikan folder `public/sneat/assets` ada dan `APP_URL`/web root benar. |
+| Perubahan `.env` tidak berlaku | `php artisan config:clear` (atau `optimize:clear`). |
+
+---
+
+## Catatan Keamanan
+
+> ⚠️ **Login peserta umum (Gmail) belum memakai verifikasi kepemilikan akun.**
+> Saat ini form Gmail hanya memeriksa akhiran `@gmail.com`. Artinya siapa pun dapat masuk sebagai
+> alamat Gmail mana pun. **Jangan buka ke publik** sebelum diganti dengan **Google OAuth**
+> (paket `laravel/socialite` sudah terpasang; isi `GOOGLE_*` di `.env`).
+
+Lainnya:
+
+- Persetujuan sertifikat saat ini berupa **persetujuan elektronik internal + QR verifikasi**,
+  **bukan** tanda tangan elektronik tersertifikasi (BSrE). Konfirmasikan kebutuhan hukumnya.
+- Jangan commit `.env` dan jangan bagikan kredensial database.
+- Aktifkan HTTPS di production.
+
+---
+
+## Kredit & Lisensi
+
+- Dibangun dengan [Laravel](https://laravel.com) (MIT).
+- Tema antarmuka: [Sneat Bootstrap HTML Admin Template (Free)](https://themeselection.com/item/sneat-free-bootstrap-html-admin-template/) (MIT).
+- PDF: [dompdf](https://github.com/dompdf/dompdf); QR: [endroid/qr-code](https://github.com/endroid/qr-code).
+
+Hak cipta aplikasi © BKPSDM Kabupaten Kulon Progo. Tentukan lisensi distribusi sesuai kebijakan instansi.
