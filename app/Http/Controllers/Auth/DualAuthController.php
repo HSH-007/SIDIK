@@ -17,7 +17,27 @@ class DualAuthController extends Controller
 {
     public function showLogin(): View
     {
-        return view('auth.login');
+        return view('auth.login', [
+            'modeDev' => $this->modeDev(),
+            'umumDemo' => $this->modeDev() ? \App\Models\User::where('role', 'umum')->orderBy('name')->limit(10)->get(['name', 'email']) : collect(),
+        ]);
+    }
+
+    private function modeDev(): bool
+    {
+        return app()->environment('local') && config('app.debug');
+    }
+
+    /** Hanya lingkungan lokal: masuk cepat sebagai peserta umum demo (tanpa kredensial Google). */
+    public function devLogin(Request $request): RedirectResponse
+    {
+        abort_unless($this->modeDev(), 404);
+
+        $user = \App\Models\User::where('role', 'umum')->where('email', (string) $request->input('email'))->firstOrFail();
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard');
     }
 
     public function loginPegawai(Request $request): RedirectResponse
@@ -53,48 +73,6 @@ class DualAuthController extends Controller
         $request->session()->regenerate();
 
         return $this->redirectByRole($user);
-    }
-
-    public function loginGmailUmum(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'email' => ['required', 'email'],
-            'nama' => ['nullable', 'string', 'max:120'],
-        ]);
-
-        $email = Str::lower(trim($data['email']));
-
-        if (! Str::endsWith($email, '@gmail.com')) {
-            throw ValidationException::withMessages([
-                'email' => 'Jalur peserta umum khusus menggunakan akun @gmail.com.',
-            ]);
-        }
-
-        $user = DB::table('users')->where('email', $email)->first();
-
-        if (! $user) {
-            $insertData = [
-                'name' => $data['nama'] ?? Str::headline(Str::before($email, '@')),
-                'email' => $email,
-                'password' => Hash::make(Str::random(32)),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-
-            if (Schema::hasColumn('users', 'role')) {
-                $insertData['role'] = 'umum';
-            }
-
-            $userId = DB::table('users')->insertGetId($insertData);
-            $user = DB::table('users')->where('id', $userId)->first();
-        }
-
-        Auth::loginUsingId($user->id, $request->boolean('remember'));
-        $request->session()->regenerate();
-
-        return redirect()
-            ->route('kompetensi.katalog.index')
-            ->with('success', 'Masuk sebagai Peserta Umum (' . $email . ').');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -20,7 +20,7 @@
     $poster    = !empty($t?->poster_url) ? asset($t->poster_url) : asset('images/logo-bkpsdm.jpg');
 @endphp
 
-<div class="container" style="max-width: 980px;">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 fw-bold mb-0">{{ $isEdit ? 'Edit' : 'Tambah' }} Pelatihan / Webinar</h1>
         <a href="{{ route('kompetensi.katalog.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
@@ -178,6 +178,32 @@
             </div>
         </div></div>
 
+        {{-- Tautan acara & jadwal tes --}}
+        <div class="card mb-3"><div class="card-body p-4">
+            <h2 class="h6 fw-bold mb-1">Tautan Acara</h2>
+            <p class="small text-muted">Hanya terlihat oleh peserta yang sudah diterima, di halaman Ruang Belajar. Kosongkan bila tidak ada.</p>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label fw-semibold">Tautan materi (mis. Google Drive)</label>
+                    <input type="url" name="link_materi" class="form-control" maxlength="500" value="{{ $val('link_materi') }}" placeholder="https://"></div>
+                <div class="col-md-6"><label class="form-label fw-semibold">Tautan virtual background (mis. Google Drive)</label>
+                    <input type="url" name="link_virtual_background" class="form-control" maxlength="500" value="{{ $val('link_virtual_background') }}" placeholder="https://"></div>
+                <div class="col-md-6"><label class="form-label fw-semibold">Tautan live streaming YouTube</label>
+                    <input type="url" name="link_youtube" class="form-control" maxlength="500" value="{{ $val('link_youtube') }}" placeholder="https://www.youtube.com/live/…"></div>
+                <div class="col-md-6"><label class="form-label fw-semibold">Tautan Zoom / Google Meet</label>
+                    <input type="url" name="link_meeting" class="form-control" maxlength="500" value="{{ $val('link_meeting') }}" placeholder="https://"></div>
+                <div class="col-12"><label class="form-label fw-semibold">Info rapat (ID &amp; sandi)</label>
+                    <input type="text" name="meeting_info" class="form-control" maxlength="255" value="{{ $val('meeting_info') }}" placeholder="mis. ID Rapat 989 1219 2983 · Sandi LEVEL2311"></div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input type="hidden" name="tes_setelah_acara" value="0">
+                        <input class="form-check-input" type="checkbox" name="tes_setelah_acara" value="1" id="tesSetelah" @checked((bool) $val('tes_setelah_acara', false))>
+                        <label class="form-check-label" for="tesSetelah"><strong>Pretest, Posttest &amp; Evaluasi dibuka setelah acara selesai</strong>
+                            <span class="d-block small text-muted">Acara dianggap selesai pada akhir sesi terakhir (atau tanggal selesai). Ubah status menjadi <em>Arsip</em> untuk menutup tes.</span></label>
+                    </div>
+                </div>
+            </div>
+        </div></div>
+
         {{-- 4. Konten --}}
         <div class="card border-0 shadow-sm rounded-4 mb-3"><div class="card-body p-4">
             <h2 class="h6 fw-bold mb-3">Poster &amp; Deskripsi</h2>
@@ -213,6 +239,12 @@
         plugins: 'lists link autolink table code',
         toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link table | removeformat code'
     });
+    // Webinar/pelatihan berjadwal: tes setelah acara; mandiri: tes langsung (hanya saat jenis diubah pada form baru)
+    const jenisSel = document.querySelector('select[name=jenis_pelatihan]'), tesSetelah = document.getElementById('tesSetelah');
+    @unless ($isEdit)
+    const aturTes = () => tesSetelah.checked = jenisSel.value !== 'Mandiri';
+    jenisSel.addEventListener('change', aturTes); aturTes();
+    @endunless
     const kelas = document.getElementById('kelas'), box = document.getElementById('boxPasscode');
     const toggle = () => box.style.display = kelas.value === 'Khusus' ? '' : 'none';
     kelas.addEventListener('change', toggle); toggle();

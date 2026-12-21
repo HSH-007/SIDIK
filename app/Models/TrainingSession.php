@@ -11,6 +11,7 @@ class TrainingSession extends Model
     protected $casts = [
         'tanggal' => 'date',
         'presensi_dibuka' => 'boolean',
+        'wajib_kode' => 'boolean',
     ];
 
     public function training()
@@ -35,24 +36,32 @@ class TrainingSession extends Model
         return $kode;
     }
 
-    /** Alasan presensi mandiri belum bisa dilakukan (null = bisa). */
+    /**
+     * Alasan presensi mandiri belum bisa dilakukan (null = bisa).
+     * Terbuka otomatis pada rentang jam sesi; admin dapat membuka manual (abaikan jam) lewat presensi_dibuka.
+     */
     public function alasanTutup(): ?string
     {
-        if (! $this->presensi_dibuka) {
-            return 'Presensi sesi ini belum dibuka oleh admin.';
-        }
         if (! $this->tanggal->isToday()) {
             return 'Presensi hanya dapat dilakukan pada tanggal sesi (' . $this->tanggal->format('d-m-Y') . ').';
         }
 
-        $now = now()->format('H:i:s');
-        if ($this->jam_mulai && $now < $this->jam_mulai) {
-            return 'Sesi belum dimulai (mulai ' . substr($this->jam_mulai, 0, 5) . ').';
-        }
-        if ($this->jam_selesai && $now > $this->jam_selesai) {
-            return 'Waktu presensi sesi ini sudah berakhir.';
+        if ($this->presensi_dibuka) {
+            return null; // dibuka manual oleh admin
         }
 
-        return null;
+        if ($this->jam_mulai) {
+            $now = now()->format('H:i:s');
+            if ($now < $this->jam_mulai) {
+                return 'Presensi dibuka pukul ' . substr($this->jam_mulai, 0, 5) . '.';
+            }
+            if ($this->jam_selesai && $now > $this->jam_selesai) {
+                return 'Waktu presensi sesi ini sudah berakhir.';
+            }
+
+            return null; // dalam rentang jam sesi
+        }
+
+        return 'Presensi belum dibuka oleh admin.';
     }
 }

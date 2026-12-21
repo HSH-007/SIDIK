@@ -57,6 +57,7 @@ class PresensiController extends Controller
         $data = $request->validate($this->rulesSesi($training));
 
         $sesi = TrainingSession::create($data + [
+            'wajib_kode' => $request->boolean('wajib_kode'),
             'training_id' => $training->id,
             'kode_presensi' => TrainingSession::kodeBaru(),
             'presensi_dibuka' => false,
@@ -90,6 +91,7 @@ class PresensiController extends Controller
 
         $data = $request->validate($this->rulesSesi($training));
         $data['presensi_dibuka'] = $request->boolean('presensi_dibuka');
+        $data['wajib_kode'] = $request->boolean('wajib_kode');
         if ($request->boolean('kode_baru')) {
             $data['kode_presensi'] = TrainingSession::kodeBaru();
         }

@@ -2,7 +2,7 @@
 @section('title', $tipe . ' — ' . $training->judul)
 
 @section('content')
-<div class="container" style="max-width: 860px;">
+<div>
     <div class="d-flex justify-content-between align-items-start mb-3 gap-3">
         <div>
             <div class="small text-muted">{{ $training->judul }}</div>

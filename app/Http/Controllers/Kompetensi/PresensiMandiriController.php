@@ -17,7 +17,7 @@ class PresensiMandiriController extends Controller
     {
         $data = $request->validate([
             'sesi_id' => ['required', 'integer'],
-            'kode' => ['required', 'string', 'max:8'],
+            'kode' => ['nullable', 'string', 'max:8'],
         ]);
 
         $enrollment = Enrollment::where('training_id', $id)
@@ -38,7 +38,7 @@ class PresensiMandiriController extends Controller
             return back()->with('error', $alasan);
         }
 
-        if (! hash_equals($sesi->kode_presensi, strtoupper(trim($data['kode'])))) {
+        if ($sesi->wajib_kode && ! hash_equals($sesi->kode_presensi, strtoupper(trim((string) ($data['kode'] ?? ''))))) {
             return back()->with('error', 'Kode presensi tidak sesuai.');
         }
 

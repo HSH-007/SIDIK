@@ -23,6 +23,7 @@ class Training extends Model
         'perlu_verifikasi' => 'boolean',
         'acak_soal' => 'boolean',
         'materi_wajib_sebelum_posttest' => 'boolean',
+        'tes_setelah_acara' => 'boolean',
         'durasi_tes_menit' => 'integer',
         'maks_percobaan_posttest' => 'integer',
         'min_kehadiran_persen' => 'integer',
@@ -59,6 +60,47 @@ class Training extends Model
     public function assessments()
     {
         return $this->hasMany(Assessment::class);
+    }
+
+    /** Waktu berakhirnya acara: akhir sesi terakhir, atau akhir tanggal selesai bila belum ada sesi. */
+    public function akhirAcara(): \Illuminate\Support\Carbon
+    {
+        $terakhir = $this->sessions()->reorder()->orderByDesc('tanggal')->orderByDesc('jam_selesai')->first();
+
+        if ($terakhir) {
+            return $terakhir->tanggal->copy()->setTimeFromTimeString($terakhir->jam_selesai ?: '23:59:59');
+        }
+
+        return $this->tanggal_selesai->copy()->endOfDay();
+    }
+
+    public function acaraSelesai(): bool
+    {
+        return $this->status === 'Selesai' || now()->greaterThan($this->akhirAcara());
+    }
+
+    /** Alasan Pretest/Posttest/Evaluasi belum bisa dibuka (null = boleh). */
+    public function alasanTesTutup(): ?string
+    {
+        if ($this->tes_setelah_acara) {
+            if (! $this->acaraSelesai()) {
+                return 'Dibuka setelah acara selesai (' . $this->akhirAcara()->format('d/m/Y H:i') . ').';
+            }
+            if (in_array($this->status, ['Draft', 'Arsip'], true)) {
+                return 'Pelatihan ini sudah ditutup.';
+            }
+
+            return null;
+        }
+
+        if (! in_array($this->status, ['Dibuka', 'Berlangsung'], true)) {
+            return 'Pelatihan ini sudah ditutup.';
+        }
+        if ($this->tanggal_mulai->isFuture()) {
+            return 'Dibuka mulai ' . $this->tanggal_mulai->format('d/m/Y') . '.';
+        }
+
+        return null;
     }
 
     public function isKhusus(): bool

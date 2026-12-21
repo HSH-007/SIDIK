@@ -2,7 +2,7 @@
 @section('title', ($ide ? 'Ubah' : 'Ajukan') . ' Ide KRENOVA')
 
 @section('content')
-<div class="container" style="max-width: 820px;">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 fw-bold mb-0">{{ $ide ? 'Ubah' : 'Ajukan' }} Ide KRENOVA</h1>
         <a href="{{ $ide ? route('pustaka.krenova.show', $ide->id) : route('pustaka.krenova.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>

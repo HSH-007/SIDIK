@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Kompetensi;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Certificate;
 use App\Models\Enrollment;
 use App\Models\Evaluation;
 use App\Services\KelulusanService;
@@ -25,7 +26,8 @@ class RuangBelajarController extends Controller
             ->get();
 
         $pilihId = $request->integer('katalog') ?: $request->integer('training_id');
-        $aktif = $enrollments->firstWhere('training_id', $pilihId) ?? $enrollments->first();
+        // Tidak ada pilihan otomatis: menu kanan muncul setelah peserta memilih pelatihan di daftar kiri
+        $aktif = $pilihId ? $enrollments->firstWhere('training_id', $pilihId) : null;
 
         $data = ['enrollments' => $enrollments, 'aktif' => $aktif];
 
@@ -39,11 +41,12 @@ class RuangBelajarController extends Controller
                 'sessions' => $t->sessions()->get(),
                 'kehadiran' => Attendance::where('enrollment_id', $aktif->id)->get()->keyBy('training_session_id'),
                 'evaluasi' => Evaluation::where('enrollment_id', $aktif->id)->first(),
+                'sertifikat' => Certificate::where('enrollment_id', $aktif->id)->first(),
                 'ringkasan' => $diterima ? $kelulusan->ringkasan($aktif) : null,
                 'diterima' => $diterima,
                 'alasanPre' => $diterima ? $tes->alasanTidakBisa($aktif, 'Pretest') : null,
                 'alasanPost' => $diterima ? $tes->alasanTidakBisa($aktif, 'Posttest') : null,
-                'evaluasiBuka' => $diterima && ! $t->tanggal_mulai->isFuture(),
+                'alasanEvaluasi' => $diterima ? $t->alasanTesTutup() : null,
             ];
         }
 

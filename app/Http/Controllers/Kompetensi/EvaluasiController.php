@@ -24,8 +24,8 @@ class EvaluasiController extends Controller
         if (! in_array($enrollment->status_pendaftaran, ['Diterima', 'Lulus', 'Tidak Lulus'], true)) {
             return $kembali->with('error', 'Evaluasi hanya untuk peserta yang sudah diterima.');
         }
-        if ($enrollment->training->tanggal_mulai->isFuture()) {
-            return $kembali->with('error', 'Evaluasi dibuka mulai ' . $enrollment->training->tanggal_mulai->format('d/m/Y') . '.');
+        if ($alasan = $enrollment->training->alasanTesTutup()) {
+            return $kembali->with('error', 'Evaluasi belum dapat diisi. ' . $alasan);
         }
 
         $data = $request->validate([

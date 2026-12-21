@@ -9,7 +9,7 @@
     $selVisi = $sel('visi_misi_id', 'visiMisi');
     $selOpd = $sel('perangkat_daerah_id', 'perangkatDaerah');
 @endphp
-<div class="container" style="max-width: 980px;">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 fw-bold mb-0">{{ $p ? 'Edit' : 'Unggah' }} Arsip Pustaka</h1>
         <a href="{{ $p ? route('pustaka.show', $p->id) : route('pustaka.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>

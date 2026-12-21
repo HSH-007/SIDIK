@@ -3,7 +3,7 @@
 
 @section('content')
 @php $badge = ['Diusulkan' => 'bg-secondary', 'Dikurasi' => 'bg-info text-dark', 'Dikembangkan' => 'bg-primary', 'Masuk KRENOVA' => 'bg-success', 'Ditolak' => 'bg-danger']; @endphp
-<div class="container" style="max-width: 980px;">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <a href="{{ route('pustaka.krenova.index') }}" class="btn btn-outline-secondary btn-sm">&larr; Ide KRENOVA</a>
         @if ($bisaUbah)

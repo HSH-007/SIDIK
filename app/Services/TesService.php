@@ -47,11 +47,8 @@ class TesService
         if ($e->status_pendaftaran !== 'Diterima') {
             return 'Tes hanya untuk peserta dengan status Diterima.';
         }
-        if (! in_array($t->status, ['Dibuka', 'Berlangsung'], true)) {
-            return 'Pelatihan ini sudah ditutup.';
-        }
-        if ($t->tanggal_mulai->isFuture()) {
-            return 'Tes dibuka mulai ' . $t->tanggal_mulai->format('d/m/Y') . '.';
+        if ($alasan = $t->alasanTesTutup()) {
+            return $alasan;
         }
         if (! Assessment::where('training_id', $t->id)->where('tipe', $tipe)->exists()) {
             return 'Soal ' . $tipe . ' belum tersedia.';

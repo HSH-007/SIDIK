@@ -16,7 +16,7 @@
     $fmt = fn ($d) => $d?->locale('id')->translatedFormat('j F Y');
 @endphp
 
-<div class="container" style="max-width: 1000px;">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <a href="{{ route('kompetensi.katalog.index') }}" class="btn btn-outline-secondary btn-sm">Kembali ke Katalog</a>
         @if ($bisaKelola)

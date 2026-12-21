@@ -1,48 +1,24 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Pelatihan &amp; Webinar — SIDIK BKPSDM</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --kp-plum: #3b1c71;
-            --kp-indigo: #5b21b6;
-            --kp-gold: #d98218;
-            --kp-gold-light: #fef3c7;
-            --kp-soft: #f6f3fc;
-        }
-        body {
-            background-color: var(--kp-soft);
-            font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        }
-        .ig-thumb-4x5 {
-            aspect-ratio: 4 / 5;
-            width: 100%;
-            overflow: hidden;
-            background: #ede9f7;
-        }
-        .ig-thumb-4x5 img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
-        }
-    </style>
-</head>
-<body class="py-4">
-<div class="container">
+@extends('layouts.app')
+
+@section('title', 'Katalog Pelatihan & Webinar')
+
+@push('styles')
+<style>
+    .ig-thumb-4x5 { aspect-ratio: 4 / 5; width: 100%; overflow: hidden; background: #eceef1; }
+    .ig-thumb-4x5 img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+</style>
+@endpush
+
+@section('content')
+<div>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h1 class="h4 fw-bold mb-0" style="color: var(--kp-plum);">Katalog Pelatihan &amp; Webinar</h1>
-            <small class="text-muted">Poster kegiatan ditampilkan dalam ukuran seragam IG (4:5)</small>
+            <h1 class="h4 fw-bold mb-0">Katalog Pelatihan &amp; Webinar</h1>
+            <small class="text-muted">Pembelajaran mandiri, webinar, dan pelatihan teknis — poster seragam rasio IG (4:5)</small>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('beranda') }}" class="btn btn-outline-secondary btn-sm">Beranda</a>
             @if (auth()->user()->isPengelolaPelatihan())
-            <a href="{{ route('kompetensi.katalog.create') }}" class="btn btn-sm text-white fw-semibold">
+            <a href="{{ route('kompetensi.katalog.create') }}" class="btn btn-sm btn-primary">
                 <i class='bx bx-plus me-1'></i> Tambah Pelatihan
             </a>
             @endif
@@ -115,19 +91,18 @@
                 $plainDesc = trim(preg_replace('/\s+/', ' ', strip_tags($item->deskripsi ?? '')));
             @endphp
             <div class="col-sm-6 col-lg-3">
-                <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                <div class="card h-100 overflow-hidden">
                     <div class="ig-thumb-4x5">
                         <img src="{{ $posterUrl }}" alt="{{ $item->judul }}">
                     </div>
                     <div class="card-body d-flex flex-column">
                         <div class="mb-2">
-                            <span class="badge rounded-pill" style="background: #efe9fb; color: var(--kp-plum);">
-                                {{ $item->jenis_pelatihan }}
+                            <span class="badge rounded-pill bg-label-primary">{{ $item->jenis_pelatihan }}
                             </span>
                             <span class="badge rounded-pill {{ $item->kategori_kelas === 'Khusus' ? 'bg-warning text-dark' : 'bg-success-subtle text-success-emphasis' }}">{{ $item->kategori_kelas }}</span>
                             @if ($item->status === 'Draft')<span class="badge bg-secondary">Draft</span>@endif
                             @if (!empty($item->total_jp))
-                                <span class="badge rounded-pill" style="background: var(--kp-gold-light); color: #92400e;">
+                                <span class="badge rounded-pill bg-label-warning">
                                     {{ $item->total_jp }} JP
                                 </span>
                             @endif
@@ -166,5 +141,4 @@
         {{ $trainings->links() }}
     </div>
 </div>
-</body>
-</html>
+@endsection

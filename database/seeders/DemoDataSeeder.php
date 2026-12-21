@@ -65,7 +65,7 @@ class DemoDataSeeder extends Seeder
 
         $this->command?->info('Data uji dibuat. Akun (kata sandi semua: ' . self::PASSWORD . ', kecuali peserta umum):');
         $this->command?->table(['Peran', 'Login (NIP/email)', 'Nama', 'OPD'], $this->akunTabel);
-        $this->command?->line('Peserta umum: login lewat tab Gmail dengan umum1@gmail.com / umum2@gmail.com');
+        $this->command?->line('Peserta umum demo (umum1@gmail.com, umum2@gmail.com): di lingkungan local masuk lewat tombol "Mode pengembangan" pada halaman login');
         $this->command?->line('Pelatihan Khusus "' . $t3->judul . '": passcode DAIS2026 (kuota 5)');
         $this->command?->line('Webinar hari ini: kode presensi WEB123 (presensi dibuka)');
     }
@@ -296,7 +296,14 @@ class DemoDataSeeder extends Seeder
             'total_jp' => 3, 'kuota' => 100, 'perlu_verifikasi' => false, 'kkm_posttest' => 70,
             'min_kehadiran_persen' => 100, 'materi_wajib_sebelum_posttest' => false,
             'tanggal_mulai' => now()->subDay()->toDateString(), 'tanggal_selesai' => now()->addDays(2)->toDateString(),
-            'lokasi_atau_link' => 'Zoom Meeting (tautan dikirim saat jadwal)', 'status' => 'Berlangsung',
+            'lokasi_atau_link' => 'Zoom Meeting & YouTube Live',
+            'link_materi' => 'https://drive.google.com/drive/folders/contoh-materi-webinar',
+            'link_virtual_background' => 'https://drive.google.com/drive/folders/contoh-virtual-background',
+            'link_youtube' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+            'link_meeting' => 'https://zoom.us/j/98912192983',
+            'meeting_info' => 'ID Rapat 989 1219 2983 · Sandi LEVEL2311',
+            'tes_setelah_acara' => true,
+            'status' => 'Berlangsung',
         ], ['tn' => ['TN-3'], 'vm' => ['Misi 1', 'Misi 2'], 'opd' => ['BKPSDM']]);
 
         if (! $baru) {
@@ -347,7 +354,7 @@ class DemoDataSeeder extends Seeder
             'total_jp' => 16, 'kuota' => 5, 'passcode' => 'DAIS2026', 'perlu_verifikasi' => true, 'kkm_posttest' => 70,
             'min_kehadiran_persen' => 75,
             'tanggal_mulai' => now()->addDays(7)->toDateString(), 'tanggal_selesai' => now()->addDays(8)->toDateString(),
-            'lokasi_atau_link' => 'Ruang Pelatihan Diskominfo', 'status' => 'Dibuka',
+            'lokasi_atau_link' => 'Ruang Pelatihan Diskominfo', 'tes_setelah_acara' => true, 'status' => 'Dibuka',
         ], ['tn' => ['TN-3'], 'vm' => ['Misi 2', 'Misi 3'], 'opd' => ['DISKOMINFO']]);
 
         if (! $baru) {

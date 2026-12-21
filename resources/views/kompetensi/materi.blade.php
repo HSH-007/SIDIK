@@ -10,7 +10,7 @@
 @endpush
 
 @section('content')
-<div class="container" style="max-width: 920px;">
+<div>
     <div class="d-flex justify-content-between align-items-start mb-3 gap-3">
         <div>
             <a href="{{ route('kompetensi.ruang-belajar.index', ['katalog' => $training->id]) }}" class="small text-decoration-none">&larr; {{ $training->judul }}</a>

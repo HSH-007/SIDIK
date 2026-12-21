@@ -17,12 +17,15 @@
                         <input type="date" name="tanggal" class="form-control" min="{{ $training->tanggal_mulai->format('Y-m-d') }}" max="{{ $training->tanggal_selesai->format('Y-m-d') }}" value="{{ old('tanggal', $sesi->tanggal->format('Y-m-d')) }}" required></div>
                     <div class="col-md-3 d-flex align-items-end"><div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" name="presensi_dibuka" value="1" id="buka" @checked(old('presensi_dibuka', $sesi->presensi_dibuka))>
-                        <label class="form-check-label" for="buka">Presensi dibuka</label></div></div>
+                        <label class="form-check-label" for="buka">Buka manual (abaikan jam)</label></div></div>
                     <div class="col-md-3"><label class="form-label small mb-1">Mulai</label><input type="time" name="jam_mulai" class="form-control" value="{{ old('jam_mulai', $sesi->jam_mulai ? substr($sesi->jam_mulai, 0, 5) : '') }}"></div>
                     <div class="col-md-3"><label class="form-label small mb-1">Selesai</label><input type="time" name="jam_selesai" class="form-control" value="{{ old('jam_selesai', $sesi->jam_selesai ? substr($sesi->jam_selesai, 0, 5) : '') }}"></div>
                     <div class="col-md-3 d-flex align-items-end"><div class="form-check">
                         <input class="form-check-input" type="checkbox" name="kode_baru" value="1" id="kodeBaru">
                         <label class="form-check-label" for="kodeBaru">Buat kode baru</label></div></div>
+                    <div class="col-md-3 d-flex align-items-end"><div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="wajib_kode" value="1" id="wk" @checked(old('wajib_kode', $sesi->wajib_kode))>
+                        <label class="form-check-label" for="wk">Wajib kode presensi</label></div></div>
                     <div class="col-md-3 d-grid align-items-end"><button class="btn btn-primary mt-auto">Simpan Pengaturan</button></div>
                 </form>
             </div></div>
@@ -31,7 +34,9 @@
             <div class="card border-0 shadow-sm rounded-4 h-100 text-center"><div class="card-body d-flex flex-column justify-content-center">
                 <div class="small text-muted">Kode presensi (tampilkan ke peserta)</div>
                 <div class="display-5 fw-bold font-monospace" style="letter-spacing:.15em;">{{ $sesi->kode_presensi }}</div>
-                <span class="badge mx-auto {{ $sesi->presensi_dibuka ? 'bg-success' : 'bg-secondary' }}">{{ $sesi->presensi_dibuka ? 'Presensi dibuka' : 'Presensi ditutup' }}</span>
+                @php $tutupSekarang = $sesi->alasanTutup(); @endphp
+                <span class="badge mx-auto {{ $tutupSekarang ? 'bg-secondary' : 'bg-success' }}">{{ $tutupSekarang ? 'Presensi tertutup' : 'Presensi terbuka sekarang' }}</span>
+                @if ($tutupSekarang)<div class="small text-muted mt-1">{{ $tutupSekarang }}</div>@endif
                 <div class="small text-muted mt-2">{{ $sesi->tanggal->locale('id')->translatedFormat('l, j F Y') }}</div>
             </div></div>
         </div>

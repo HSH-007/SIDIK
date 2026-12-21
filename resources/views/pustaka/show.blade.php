@@ -2,7 +2,7 @@
 @section('title', $p->judul)
 
 @section('content')
-<div class="container" style="max-width: 980px;">
+<div>
     <div class="d-flex justify-content-between align-items-center mb-3">
         <a href="{{ route('pustaka.index') }}" class="btn btn-outline-secondary btn-sm">&larr; Pustaka</a>
         <div class="d-flex gap-2">

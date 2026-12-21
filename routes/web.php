@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\DualAuthController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KepalaOpd\PersetujuanTteController;
 use App\Http\Controllers\Kelola\PesertaController;
@@ -26,6 +27,10 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function (Request $request) {
+    if ($request->user()) {
+        return redirect()->route('dashboard');
+    }
+
     $categories = Schema::hasTable('training_categories')
         ? DB::table('training_categories')->orderBy('nama_kategori')->get()
         : collect();
@@ -49,22 +54,35 @@ Route::get('/', function (Request $request) {
             $query->where('t.category_id', $request->input('category_id'));
         }
 
-        $trainings = $query->orderByDesc('t.id')->limit(8)->get();
+        $trainings = $query->orderByDesc('t.id')->limit(12)->get();
     }
 
     $stats = [
-        'pelatihan' => Schema::hasTable('trainings') ? DB::table('trainings')->count() : 0,
+        'pelatihan' => Schema::hasTable('trainings') ? DB::table('trainings')->where('status', '!=', 'Draft')->count() : 0,
         'pustaka' => Schema::hasTable('pustakas') ? DB::table('pustakas')->count() : 0,
         'krenova' => Schema::hasTable('ide_krenova') ? DB::table('ide_krenova')->count() : 0,
     ];
 
-    return view('beranda', compact('categories', 'trainings', 'stats'));
+    // Pustaka yang terbuka untuk umum & ide KRENOVA yang lolos kurasi (tanpa data pribadi pengusul)
+    $pustakaPublik = Schema::hasTable('pustakas')
+        ? DB::table('pustakas')->where('terbuka_umum', true)->latest('id')->limit(4)->get(['id', 'judul', 'kategori_pustaka', 'tahun_terbit'])
+        : collect();
+
+    $ideKrenova = Schema::hasTable('ide_krenova')
+        ? DB::table('ide_krenova as i')->leftJoin('opds as o', 'o.id', '=', 'i.opd_id')
+            ->where('i.status_kurasi', 'Masuk KRENOVA')->latest('i.id')->limit(4)
+            ->get(['i.judul_ide', 'o.singkatan as opd'])
+        : collect();
+
+    return view('beranda', compact('categories', 'trainings', 'stats', 'pustakaPublik', 'ideKrenova'));
 })->name('beranda');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [DualAuthController::class, 'showLogin'])->name('login');
     Route::post('/login/pegawai', [DualAuthController::class, 'loginPegawai'])->name('login.pegawai');
-    Route::post('/login/gmail', [DualAuthController::class, 'loginGmailUmum'])->name('login.gmail');
+    Route::post('/login/dev', [DualAuthController::class, 'devLogin'])->name('login.dev');
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
 
 Route::middleware('auth')->group(function () {

@@ -22,8 +22,11 @@
             <div class="col-md-2"><label class="form-label small mb-1">Mulai</label><input type="time" name="jam_mulai" class="form-control" value="{{ old('jam_mulai') }}"></div>
             <div class="col-md-2"><label class="form-label small mb-1">Selesai</label><input type="time" name="jam_selesai" class="form-control" value="{{ old('jam_selesai') }}"></div>
             <div class="col-md-1 d-grid"><button class="btn btn-primary">Tambah</button></div>
+            <div class="col-12"><div class="form-check">
+                <input type="checkbox" class="form-check-input" name="wajib_kode" value="1" id="wk-baru" checked>
+                <label class="form-check-label small" for="wk-baru">Peserta wajib memasukkan kode presensi (hilangkan centang bila cukup menekan tombol Absen)</label></div></div>
         </form>
-        <div class="form-text mt-2">Jam bersifat opsional; bila diisi, presensi mandiri hanya berlaku pada rentang jam tersebut.</div>
+        <div class="form-text mt-2">Bila jam diisi, tombol presensi peserta <strong>terbuka otomatis</strong> pada rentang jam tersebut. Tanpa jam, admin membuka manual.</div>
     </div></div>
 
     <div class="card border-0 shadow-sm rounded-4"><div class="card-body">
